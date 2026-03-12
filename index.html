@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ストップウォッチ</title>
+    
+    <style>
+        /* 背景色 (薄緑) */
+        body {
+            background-color: #e6ffe6; 
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* タイトル */
+        h1 {
+            color: #333;
+            margin-bottom: 40px;
+        }
+
+        /* 時間表示 (hh:mm:ss) */
+        #display {
+            font-size: 6em; /* 大きめに表示 */
+            font-weight: bold;
+            margin-bottom: 50px;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* ボタン共通スタイル */
+        .btn-container button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            margin: 0 10px;
+            min-width: 150px;
+        }
+
+        /* スタートボタン (赤色/白文字) */
+        #startBtn {
+            background-color: #d9534f; /* 赤色 */
+            color: white;
+        }
+
+        /* ストップボタン (薄青色/黒文字) */
+        #stopBtn {
+            background-color: #b3e0ff; /* 薄青色 */
+            color: black;
+        }
+
+        .btn-container button:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>ストップウォッチ</h1>
+
+    <div id="display">00:00:00</div>
+
+    <div class="btn-container">
+        <button id="startBtn">スタート</button>
+        <button id="stopBtn" disabled>ストップ</button>
+    </div>
+
+    <script>
+        let startTime = 0;       // 計測開始時刻 (ミリ秒)
+        let elapsedTime = 0;     // 停止時までの経過時間 (ミリ秒)
+        let timerInterval = null; // setIntervalのID
+        let isRunning = false;    // 動作状態
+
+        const display = document.getElementById('display');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+
+        /**
+         * 時間表示をHH:MM:SS形式に整形する
+         * @param {number} ms - 経過時間 (ミリ秒)
+         */
+        function formatTime(ms) {
+            // ミリ秒を秒に変換
+            let totalSeconds = Math.floor(ms / 1000);
+            
+            // 時間、分、秒を計算
+            let hours = Math.floor(totalSeconds / 3600);
+            let minutes = Math.floor((totalSeconds % 3600) / 60);
+            let seconds = totalSeconds % 60;
+            
+            // ゼロパディング (例: 5 -> 05)
+            const pad = (num) => String(num).padStart(2, '0');
+            
+            return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        }
+
+        /**
+         * 1/60秒ごとに表示を更新する
+         */
+        function updateTimeDisplay() {
+            // 現在時刻からstartTimeを引いて経過時間を計算
+            elapsedTime = Date.now() - startTime;
+            display.textContent = formatTime(elapsedTime);
+        }
+
+        /**
+         * ストップウォッチを開始する
+         */
+        function startStopwatch() {
+            if (isRunning) return;
+
+            // 以前の経過時間 (elapsedTime) を加味して、新しいstartTimeを設定
+            startTime = Date.now() - elapsedTime;
+            
+            // 16ミリ秒 (約60fps) 間隔で更新処理を実行
+            timerInterval = setInterval(updateTimeDisplay, 16); 
+            isRunning = true;
+            
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+        }
+
+        /**
+         * ストップウォッチを停止する
+         */
+        function stopStopwatch() {
+            if (!isRunning) return;
+
+            clearInterval(timerInterval); // タイマーを停止
+            isRunning = false;
+            
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+        }
+
+        // イベントリスナーの設定
+        startBtn.addEventListener('click', startStopwatch);
+        stopBtn.addEventListener('click', stopStopwatch);
+        
+        // 初期化として、ストップウォッチの初期値を表示（00:00:00）
+        display.textContent = formatTime(elapsedTime);
+    </script>
+</body>
+</html>
